@@ -26,6 +26,15 @@ def test_health(client):
     assert response.json["status"] == "ok"
 
 
+def test_home_page_serves_browser_interface(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert b"Fingerprint your audio library" in response.data
+    assert b"/static/app.js" in response.data
+    assert client.get("/static/styles.css").status_code == 200
+    assert client.get("/static/app.js").status_code == 200
+
+
 def test_add_action_constructs_safe_command_and_cleans_upload(client, monkeypatch):
     seen = {}
     def fake_run(command, **kwargs):

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f8">
+    <title>Audfprint — Audio Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Audfprint home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>audfprint</span>
+      </a>
+      <div class="service-state" id="serviceState" role="status" aria-live="polite">
+        <span class="state-dot" id="stateDot"></span>
+        <span id="serviceStateText">Checking service</span>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro" aria-labelledby="pageTitle">
+        <p class="eyebrow">AUDIO FINGERPRINTING</p>
+        <h1 id="pageTitle">Fingerprint your audio library.</h1>
+        <p class="intro-copy">Build a searchable collection, identify a clip, and manage tracks from one place.</p>
+      </section>
+
+      <div class="workspace">
+        <section class="card action-card" aria-labelledby="actionTitle">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">LIBRARY TOOLS</p>
+              <h2 id="actionTitle">Choose an action</h2>
+            </div>
+            <span class="step-number" aria-hidden="true">01</span>
+          </div>
+
+          <form id="actionForm">
+            <label class="field-label" for="action">Action</label>
+            <select id="action" name="action">
+              <option value="new">Create a database</option>
+              <option value="add">Add a track</option>
+              <option value="match">Identify a clip</option>
+              <option value="list">List tracks</option>
+              <option value="remove">Remove a track</option>
+            </select>
+            <p class="field-hint" id="actionHint">Create a new fingerprint database from an audio file.</p>
+
+            <label class="field-label" for="dbase">Database name</label>
+            <div class="input-wrap">
+              <input id="dbase" name="dbase" type="text" value="demo.pklz" autocomplete="off" required>
+            </div>
+            <p class="field-hint">Use the same name for every action on this library.</p>
+
+            <div class="conditional-field" id="fileField">
+              <label class="field-label" for="audioFile">Audio file</label>
+              <input id="audioFile" name="file" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac">
+              <p class="field-hint">Choose a supported audio file from your device.</p>
+            </div>
+
+            <div class="conditional-field" id="trackField" hidden>
+              <label class="field-label" for="trackName">Stored track identifier</label>
+              <input id="trackName" name="filenames" type="text" placeholder="upload_…_track.mp3" autocomplete="off">
+              <p class="field-hint">Run “List tracks” and copy the full identifier to remove.</p>
+            </div>
+
+            <button class="primary-button" id="submitButton" type="submit">
+              <span id="buttonLabel">Create database</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <div class="privacy-note">
+            <span class="note-icon" aria-hidden="true">✓</span>
+            <span>Uploads are processed for fingerprinting and removed afterwards.</span>
+          </div>
+        </section>
+
+        <section class="card result-card" aria-labelledby="resultTitle">
+          <div class="card-heading result-heading">
+            <div>
+              <p class="eyebrow">ACTIVITY</p>
+              <h2 id="resultTitle">Result</h2>
+            </div>
+            <span class="step-number" aria-hidden="true">02</span>
+          </div>
+
+          <div class="result-content" id="resultContent" aria-live="polite" aria-busy="false">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <rect x="9" y="17" width="46" height="34" rx="8" stroke="currentColor" stroke-width="2"/>
+                  <path d="M19 34h4l4-9 7 19 5-13 3 6h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>Ready when you are</h3>
+              <p>Your command output and match insights will appear here.</p>
+            </div>
+          </div>
+          <p class="result-footnote">Actions run on the server. Your database stays in its persistent Docker volume.</p>
+        </section>
+      </div>
+
+      <footer class="page-footer">
+        <span>Powered by audfprint</span>
+        <a href="https://github.com/dpwe/audfprint" target="_blank" rel="noreferrer">About the fingerprint engine <span aria-hidden="true">↗</span></a>
+      </footer>
+    </main>
+  </body>
+</html>

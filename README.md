@@ -2,7 +2,7 @@
 
 ## Project overview and architecture
 
-The main Flask service owns all `audfprint` commands and persistent fingerprint databases. A second, stateless Flask service analyzes the text output of `audfprint match`. The services exchange JSON over HTTP on Compose's private network. The insights service receives only output text and request context; it has no database code, database mount, or shared filesystem volume.
+The main Flask service provides a browser interface and owns all `audfprint` commands and persistent fingerprint databases. A second, stateless Flask service analyzes the text output of `audfprint match`. The services exchange JSON over HTTP on Compose's private network. The insights service receives only output text and request context; it has no database code, database mount, or shared filesystem volume.
 
 ```text
                          Docker Compose shared network
@@ -10,8 +10,8 @@ The main Flask service owns all `audfprint` commands and persistent fingerprint 
 │ app container          │ ─── POST /analyze ─────> │ insights-service container  │
 │ root Dockerfile         │ <── analysis JSON ────── │ services/.../Dockerfile      │
 │ app image               │                          │ insights-service image       │
-│ Flask + audfprint     │                          │ Flask, stateless        │
-│ /data volume attached │                          │ NO DB volume             │
+│ Flask + web UI + CLI   │                          │ Flask, stateless             │
+│ /data volume attached  │                          │ NO DB volume                  │
 └──────────┬─────────────┘                          └──────────────────────────────┘
            │
            └── audfprint CLI reads/writes fingerprints
@@ -23,7 +23,7 @@ Host 127.0.0.1:5001 -> insights-service :5001 (for direct health/API checks)
 
 ### Service responsibilities
 
-- **Main service (`app.py`, `common/`)**: handles `new`, `add`, `match`, `list`, and `remove`; sanitizes inputs; invokes `audfprint` with argument lists; owns the database volume; and calls the insights service for match analysis.
+- **Main service (`app.py`, `common/`, `templates/`, `static/`)**: serves the browser interface; handles `new`, `add`, `match`, `list`, and `remove`; sanitizes inputs; invokes `audfprint` with argument lists; owns the database volume; and calls the insights service for match analysis.
 - **Insights service (`services/insights_service/`)**: classifies match output as `strong_match`, `possible_match`, `weak_match`, `no_match`, or `unparsed`, computes a deterministic hash-count ratio when available, and returns a short summary and diagnostics. It needs no database because all analysis inputs arrive in the request body.
 
 ## Checkpoint 3 HTTP/JSON contract
@@ -71,9 +71,9 @@ The confidence value is a deterministic ratio from audfprint's reported hash cou
 
 ## Round 1 and Checkpoint 3 scope
 
-**Implemented:** `GET /health`; `POST /api/new`, `/api/add`, `/api/match`, `/api/list`, `/api/remove`; database and filename validation; temporary upload cleanup; subprocess timeouts and error handling; deterministic match insights over HTTP/JSON; separate Dockerfiles; health checks; Compose orchestration; persistent database volume on the main service only; pytest coverage.
+**Implemented:** browser UI at `/`; `GET /health`; `POST /api/new`, `/api/add`, `/api/match`, `/api/list`, `/api/remove`; database and filename validation; temporary upload cleanup; subprocess timeouts and error handling; deterministic match insights over HTTP/JSON; separate Dockerfiles; health checks; Compose orchestration; persistent database volume on the main service only; pytest coverage.
 
-**Deferred:** authentication, asynchronous jobs/progress, web UI, LLM-backed summaries, and production deployment settings.
+**Deferred:** authentication, asynchronous jobs/progress, LLM-backed summaries, and production deployment settings.
 
 Uploaded tracks are assigned unique safe identifiers based on their sanitized filenames. The `list` response shows those stored identifiers; pass one or more identifiers in the `filenames` array to remove them.
 
@@ -84,6 +84,8 @@ From the project directory:
 ```sh
 docker compose up --build
 ```
+
+Open [http://localhost:5000](http://localhost:5000) for the browser interface. Select an action, enter a database name, and choose an audio file when the action needs one. `list` and `remove` use database entries; for `remove`, copy the stored track identifier shown by `list`.
 
 Check both service health endpoints:
 

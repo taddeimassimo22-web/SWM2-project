@@ -1,6 +1,6 @@
 """Flask HTTP adapter for the audfprint wrapper."""
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
 import common
@@ -9,6 +9,10 @@ import common
 def create_app():
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = common.MAX_UPLOAD_BYTES
+
+    @app.get("/")
+    def index():
+        return render_template("index.html")
 
     @app.get("/health")
     def health():
