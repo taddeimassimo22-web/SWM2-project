@@ -15,7 +15,8 @@ RUN git clone --depth 1 https://github.com/dpwe/audfprint.git /opt/audfprint \
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py common.py ./
+COPY app.py ./
+COPY common ./common
 RUN mkdir -p /data /tmp/audfprint-uploads
 
 EXPOSE 5000
